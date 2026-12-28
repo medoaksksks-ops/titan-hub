@@ -1,5 +1,5 @@
-/* TITAN HUB service worker v2 — إشعارات المتصفح + تخزين الموقع عشان يفتح من غير نت */
-const CACHE = 'titan-hub-v3';
+/* TITAN HUB service worker v3 (push) — إشعارات المتصفح + تخزين الموقع عشان يفتح من غير نت */
+const CACHE = 'titan-hub-v4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/', { cache: 'reload' }))).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('titan-hub-')) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
@@ -22,7 +22,18 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch {}
+  e.waitUntil((async () => {
+    const l = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (l.some(c => c.visibilityState === 'visible')) return;   // الموقع قدامه: البانر جوه الصفحة بيعرض
+    await self.registration.showNotification(d.title || 'ماي شات', { body: d.body || 'عندك رسالة جديدة', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'chat', renotify: true, dir: 'rtl', lang: 'ar', data: { go: /^#\/[\w\/-]*$/.test(d.go || '') ? d.go : '' } });
+  })());
+});
 self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { if (l.length) return l[0].focus(); return self.clients.openWindow('/'); }));
+  e.notification.close(); const go = (e.notification.data && e.notification.data.go) || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    if (l.length) { const c = l[0]; if (go) c.postMessage({ titanGo: go }); return c.focus(); }
+    return self.clients.openWindow('/' + (go ? '?go=' + encodeURIComponent(go) : ''));
+  }));
 });
