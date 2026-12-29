@@ -1,5 +1,5 @@
 /* TITAN HUB service worker v3 (push) — إشعارات المتصفح + تخزين الموقع عشان يفتح من غير نت */
-const CACHE = 'titan-hub-v5';
+const CACHE = 'titan-hub-v6';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/', { cache: 'reload' }))).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('titan-hub-')) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
@@ -27,7 +27,7 @@ self.addEventListener('push', e => {
   e.waitUntil((async () => {
     const l = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (!d.force && l.some(c => c.visibilityState === 'visible')) return;   // الموقع قدامه: البانر جوه الصفحة بيعرض
-    await self.registration.showNotification(d.title || 'ماي شات', { body: d.body || 'عندك رسالة جديدة', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'chat', renotify: true, dir: 'rtl', lang: 'ar', data: { go: /^#\/[\w\/-]*$/.test(d.go || '') ? d.go : '' } });
+    await self.registration.showNotification(d.title || 'ماي شات', { body: d.body || 'عندك رسالة جديدة', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'chat', renotify: true, dir: 'rtl', lang: 'ar', requireInteraction: !!d.call, vibrate: d.call ? [400, 200, 400, 200, 400, 200, 400] : undefined, data: { go: /^#\/[\w\/-]*$/.test(d.go || '') ? d.go : '' } });
   })());
 });
 self.addEventListener('notificationclick', e => {
