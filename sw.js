@@ -1,5 +1,5 @@
 /* TITAN HUB service worker v3 (push) — إشعارات المتصفح + تخزين الموقع عشان يفتح من غير نت */
-const CACHE = 'titan-hub-v6';
+const CACHE = 'titan-hub-v7';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/', { cache: 'reload' }))).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('titan-hub-')) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
